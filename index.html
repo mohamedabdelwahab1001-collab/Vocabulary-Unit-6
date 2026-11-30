@@ -1,0 +1,2696 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMTQyNzg1NDMzMTc1Njk0NzgzMiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2EwNDc3NGMzN2FkMTc3ZmZfdm9jYWJfcHJhY3RpY2Vfb2ZmbGluZS5odG1sLTQxMyJ9LCJleHAiOjE3OTYwMjIwNzksImlhdCI6MTc5NjAxODQ3OSwiYWxnIjoiUlMyNTYifQ.N4CHhjAYow5GiW7u0x7zNIKWG2rHE85YCHlAlAcuRXeWJyQhQ4HeqRUVZ-EnNAiKtx_PJcbABdHnGBYVQIgMzncEYYQGqz50NStE_fNMfZ5--vj2-UhIPoB86biQMLaSsfCNyLC7Wi0jJPb6AqWAaGLP2VEFgsMzgutPRAugjtAscbvceqCQq9GYYuD8gGX_SpjqQCn8XUgM_W95gOw_FD3087vKz6fiS2A8q3J-P9bRSmIfkS1w3Syfbzj9xV6zf8_vrfqBP0Vx6q3MEe2-r_xWXoQMp2jMGGpr-yzGTigPIWqus5QlNwmb5zaLzBz-awgIn7atPAzbMR7oBbfCCA","c_a04774c37ad177ff_vocab_practice_offline.html-413")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Vocabulary Practice — Environmental &amp; Energy Terms</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & SYSTEM VARIABLES (100% Offline, No External Fonts/CDNs)
+       ========================================================================== */
+    :root {
+      --bg-page: #f6f3eb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efeadc;
+      --bg-card-back: #1f3a2e;
+      --text-primary: #1e2421;
+      --text-secondary: #536059;
+      --text-muted: #7a867f;
+      --text-inverse: #ffffff;
+      --accent-primary: #245742;
+      --accent-primary-hover: #1b4332;
+      --accent-secondary: #d97724;
+      --accent-secondary-soft: #fdf0e4;
+      --border-light: #dfd8c8;
+      --border-strong: #c4baa3;
+      --success-bg: #e6f4ea;
+      --success-border: #2e7d4f;
+      --success-text: #1b5e38;
+      --error-bg: #fce8e6;
+      --error-border: #c93b2b;
+      --error-text: #9c2518;
+      --shadow-sm: 0 2px 6px rgba(30, 36, 33, 0.06);
+      --shadow-md: 0 8px 24px rgba(30, 36, 33, 0.09);
+      --shadow-lg: 0 14px 34px rgba(30, 36, 33, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+      --transition: 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: all var(--transition);
+    }
+
+    button:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid var(--accent-secondary);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       3. HEADER & NAVIGATION BAR
+       ========================================================================== */
+    header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 1rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-primary), #337559);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(36, 87, 66, 0.25);
+    }
+
+    .brand-text h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .btn-download:hover {
+      background-color: var(--accent-primary);
+      color: var(--text-inverse);
+      border-color: var(--accent-primary);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       4. MODE SWITCHER TABS
+       ========================================================================== */
+    .main-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: var(--bg-subtle);
+      padding: 0.35rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      margin-bottom: 1.5rem;
+      gap: 0.35rem;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .tab-btn:hover:not(.active) {
+      background-color: rgba(255, 255, 255, 0.55);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--accent-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-badge {
+      font-size: 0.72rem;
+      padding: 0.12rem 0.48rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .tab-btn.active .tab-badge {
+      background-color: var(--accent-primary);
+      color: var(--text-inverse);
+    }
+
+    .mode-panel {
+      display: none;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    .mode-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       5. SHARED BUTTONS & CARDS
+       ========================================================================== */
+    .card-surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background-color: var(--accent-primary);
+      color: var(--text-inverse);
+      padding: 0.72rem 1.35rem;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 10px rgba(36, 87, 66, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-strong);
+      padding: 0.68rem 1.2rem;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-hint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background-color: var(--accent-secondary-soft);
+      color: #a8530c;
+      border: 1px solid #f2c49b;
+      padding: 0.68rem 1.15rem;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn-hint:hover {
+      background-color: #fbe2cc;
+    }
+
+    /* ==========================================================================
+       6. MODE 1: INTERACTIVE FLASHCARDS
+       ========================================================================== */
+    .flashcard-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .progress-pill {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 1.35rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-primary), #3d8b6a);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+
+    .flashcard-scene {
+      perspective: 1200px;
+      width: 100%;
+      max-width: 640px;
+      height: 360px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.34, 1.36, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .flashcard.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .flashcard-front {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-light);
+      text-align: center;
+      align-items: center;
+    }
+
+    .flashcard-back {
+      background: linear-gradient(155deg, #1d392d, #274c3c);
+      color: var(--text-inverse);
+      transform: rotateY(180deg);
+      border: 2px solid #2e5947;
+    }
+
+    .pos-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.85rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      color: var(--accent-primary);
+    }
+
+    .flashcard-back .pos-tag {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #d6ede2;
+    }
+
+    .word-main {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 2.85rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      margin: 0.5rem 0;
+    }
+
+    .phonetic-text {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-speak {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--accent-secondary-soft);
+      color: #b45309;
+      border: 1px solid #f4c89e;
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .btn-speak:hover {
+      background-color: #fae0c8;
+      transform: scale(1.03);
+    }
+
+    .flip-cue {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .flashcard-back .flip-cue {
+      color: rgba(255, 255, 255, 0.65);
+      justify-content: center;
+    }
+
+    .back-section {
+      margin-bottom: 0.85rem;
+    }
+
+    .back-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ecbb6;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .back-definition {
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #ffffff;
+    }
+
+    .back-example {
+      font-size: 0.96rem;
+      font-style: italic;
+      color: #e6f2ec;
+      background-color: rgba(0, 0, 0, 0.2);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent-secondary);
+    }
+
+    .back-tip {
+      font-size: 0.86rem;
+      color: #cde3d8;
+    }
+
+    .flashcard-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .dot-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-top: 1.1rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--border-strong);
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       7. MODE 2: TEXTBOOK FILL-IN-THE-BLANK EXERCISE
+       ========================================================================== */
+    .exercise-header {
+      margin-bottom: 1.15rem;
+    }
+
+    .exercise-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .exercise-letter {
+      color: #b83227;
+      font-weight: 800;
+      font-size: 1.22rem;
+    }
+
+    .exercise-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    /* Word Bank Box styled after textbook callout */
+    .word-bank-box {
+      background-color: #faf6eb;
+      border: 2px solid #decba0;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .word-bank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7d6838;
+    }
+
+    .word-bank-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    .word-chip {
+      background-color: var(--bg-surface);
+      border: 1.5px solid #cbb789;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.9rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      user-select: none;
+    }
+
+    .word-chip:hover:not(.used) {
+      border-color: var(--accent-primary);
+      background-color: #f2f8f5;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .word-chip.selected {
+      background-color: var(--accent-primary);
+      color: var(--text-inverse);
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(36, 87, 66, 0.28);
+    }
+
+    .word-chip.used {
+      opacity: 0.42;
+      text-decoration: line-through;
+      background-color: #ede8da;
+      border-style: dashed;
+      cursor: pointer;
+    }
+
+    /* Sentence Rows */
+    .sentence-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .sentence-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background-color: #fcfbf8;
+      border: 1px solid var(--border-light);
+      font-size: 1.04rem;
+      line-height: 1.85;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sentence-item.status-correct {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .sentence-item.status-incorrect {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+    }
+
+    .sentence-num {
+      font-weight: 800;
+      color: var(--text-primary);
+      min-width: 1.5rem;
+      padding-top: 0.05rem;
+    }
+
+    .sentence-body {
+      flex: 1;
+    }
+
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 155px;
+      min-height: 36px;
+      padding: 0.15rem 0.75rem;
+      margin: 0 0.25rem;
+      vertical-align: baseline;
+      border-bottom: 2.5px solid var(--text-primary);
+      background-color: #f3efe4;
+      border-radius: 6px 6px 2px 2px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-primary);
+      transition: all 0.18s ease;
+    }
+
+    .blank-slot:hover {
+      background-color: #e6efe9;
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .blank-slot.active-target {
+      background-color: var(--accent-secondary-soft);
+      border-bottom-color: var(--accent-secondary);
+      box-shadow: 0 0 0 2px rgba(217, 119, 36, 0.25);
+    }
+
+    .blank-slot.is-empty {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.86rem;
+    }
+
+    .blank-slot.correct {
+      background-color: #d2eedc;
+      border-bottom-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .blank-slot.incorrect {
+      background-color: #fad4d0;
+      border-bottom-color: var(--error-border);
+      color: var(--error-text);
+      text-decoration: line-through;
+    }
+
+    .correction-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-left: 0.45rem;
+      padding: 0.12rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--success-border);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .exercise-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .feedback-banner {
+      margin-top: 1.15rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.96rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .feedback-banner.visible {
+      display: flex;
+    }
+
+    .feedback-banner.banner-success {
+      background-color: var(--success-bg);
+      border: 1.5px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .feedback-banner.banner-partial {
+      background-color: var(--accent-secondary-soft);
+      border: 1.5px solid #e6a165;
+      color: #8f4306;
+    }
+
+    /* ==========================================================================
+       8. MODE 3: MASTERY QUIZ MODE
+       ========================================================================== */
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .quiz-question-card {
+      padding: 0.5rem 0;
+    }
+
+    .quiz-prompt-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+      color: var(--accent-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .quiz-prompt-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 1.35rem;
+      line-height: 1.45;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .quiz-option-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .quiz-option-btn:hover:not(:disabled) {
+      border-color: var(--accent-primary);
+      background-color: #f3f9f6;
+      transform: translateX(3px);
+    }
+
+    .quiz-option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .quiz-option-btn.opt-correct {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .quiz-option-btn.opt-correct .quiz-option-letter {
+      background-color: var(--success-border);
+      color: #ffffff;
+    }
+
+    .quiz-option-btn.opt-wrong {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .quiz-option-btn.opt-wrong .quiz-option-letter {
+      background-color: var(--error-border);
+      color: #ffffff;
+    }
+
+    .quiz-explanation {
+      padding: 0.95rem 1.1rem;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      font-size: 0.93rem;
+      color: var(--text-primary);
+      margin-bottom: 1.2rem;
+      display: none;
+    }
+
+    .quiz-explanation.visible {
+      display: block;
+    }
+
+    .quiz-summary {
+      text-align: center;
+      padding: 1.5rem 1rem;
+    }
+
+    .score-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), #387d60);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.15rem;
+      box-shadow: 0 8px 20px rgba(36, 87, 66, 0.25);
+    }
+
+    .score-circle .big-num {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-circle .small-label {
+      font-size: 0.75rem;
+      opacity: 0.88;
+      margin-top: 0.2rem;
+    }
+
+    /* Toast Message Box */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background-color: var(--text-primary);
+      color: #ffffff;
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 680px) {
+      .mode-tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .word-bank-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .flashcard-scene {
+        height: 390px;
+      }
+
+      .flashcard-face {
+        padding: 1.4rem;
+      }
+
+      .blank-slot {
+        min-width: 130px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .word-bank-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER WITH OFFLINE DOWNLOAD BUTTON
+       ======================================================================== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">Aa</div>
+        <div class="brand-text">
+          <h1>Vocabulary Studio</h1>
+          <p>Environment &amp; Energy • 6 Core Terms (100% Offline)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="downloadHtmlBtn" class="btn-download" title="Save this self-contained HTML file to your computer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download Offline HTML</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN APPLICATION AREA
+       ======================================================================== -->
+  <main class="main-container">
+    <!-- Mode Switcher Tabs -->
+    <nav class="mode-tabs" role="tablist" aria-label="Learning Modes">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-mode="flashcards">
+        <span>1. Flashcards</span>
+        <span class="tab-badge">6</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="exercise">
+        <span>2. Textbook Fill-in</span>
+        <span class="tab-badge">A</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="quiz">
+        <span>3. Mastery Quiz</span>
+        <span class="tab-badge">Quiz</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================================
+         PANEL 1: INTERACTIVE FLASHCARDS
+         ====================================================================== -->
+    <section id="panel-flashcards" class="mode-panel active" role="tabpanel">
+      <div class="flashcard-topbar">
+        <span class="progress-pill" id="fcProgressLabel">Card 1 of 6</span>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" id="fcShuffleBtn" class="btn-secondary" style="padding:0.45rem 0.95rem; font-size:0.84rem;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+            <span>Shuffle</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="fcProgressBar" style="width: 16.6667%;"></div>
+      </div>
+
+      <div class="flashcard-scene">
+        <div class="flashcard" id="flashcardElement" tabindex="0" role="button" aria-label="Flashcard. Press Enter or Space to flip.">
+          <!-- Front of Card -->
+          <div class="flashcard-face flashcard-front">
+            <span class="pos-tag" id="fcPosFront">verb</span>
+            <div>
+              <div class="word-main" id="fcWordFront">conserve</div>
+              <div class="phonetic-text" id="fcPhonetic">/kənˈsɜːrv/</div>
+              <button type="button" class="btn-speak" id="fcSpeakBtn" aria-label="Listen to pronunciation">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span>Pronounce</span>
+              </button>
+            </div>
+            <div class="flip-cue">
+              <span>Click card or press Space to see definition</span>
+            </div>
+          </div>
+
+          <!-- Back of Card -->
+          <div class="flashcard-face flashcard-back">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pos-tag" id="fcPosBack">verb</span>
+              <span style="font-weight:700; font-size:1.05rem; color:#ffffff;" id="fcWordBack">conserve</span>
+            </div>
+
+            <div>
+              <div class="back-section">
+                <div class="back-label">Definition</div>
+                <div class="back-definition" id="fcDefinition">To protect or save something (such as energy, water, or nature) so it is not wasted or used up.</div>
+              </div>
+
+              <div class="back-section">
+                <div class="back-label">Example Sentence</div>
+                <div class="back-example" id="fcExample">"When the cost of electricity increases, people are more likely to conserve energy."</div>
+              </div>
+
+              <div class="back-section" style="margin-bottom:0;">
+                <div class="back-label">Study Tip</div>
+                <div class="back-tip" id="fcTip">Noun form: conservation. Remember: 'con-SERVE' means to save and preserve resources.</div>
+              </div>
+            </div>
+
+            <div class="flip-cue">
+              <span>Click card to flip back</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard-controls">
+        <button type="button" id="fcPrevBtn" class="btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>Previous</span>
+        </button>
+        <button type="button" id="fcFlipBtn" class="btn-primary">
+          <span>Flip Card</span>
+        </button>
+        <button type="button" id="fcNextBtn" class="btn-secondary">
+          <span>Next</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="dot-indicators" id="fcDots" aria-hidden="true"><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </section>
+
+    <!-- ======================================================================
+         PANEL 2: TEXTBOOK FILL-IN-THE-BLANK EXERCISE
+         ====================================================================== -->
+    <section id="panel-exercise" class="mode-panel" role="tabpanel">
+      <div class="card-surface">
+        <div class="exercise-header">
+          <div class="exercise-title">
+            <span class="exercise-letter">A.</span>
+            <span>Vocabulary.</span>
+            <span style="font-weight:400;">Complete the sentences with these words:</span>
+          </div>
+          <p class="exercise-subtitle">
+            Click or drag a word from the box into a blank, or click any blank directly to cycle through available words.
+          </p>
+        </div>
+
+        <!-- Word Bank -->
+        <div class="word-bank-box" aria-label="Word Bank">
+          <div class="word-bank-header">
+            <span>Word Bank</span>
+            <span id="bankInstruction" style="font-weight:500; text-transform:none;">Select a word below, then click a blank</span>
+          </div>
+          <div class="word-bank-grid" id="wordBankGrid"><button type="button" class="word-chip" draggable="true" aria-pressed="false">conserve</button><button type="button" class="word-chip" draggable="true" aria-pressed="false">organic</button><button type="button" class="word-chip" draggable="true" aria-pressed="false">source</button><button type="button" class="word-chip" draggable="true" aria-pressed="false">consumption</button><button type="button" class="word-chip" draggable="true" aria-pressed="false">pesticides</button><button type="button" class="word-chip" draggable="true" aria-pressed="false">air conditioner</button></div>
+        </div>
+
+        <!-- 6 Textbook Sentences -->
+        <ol class="sentence-list" id="sentenceList"><li class="sentence-item"><span class="sentence-num">1.</span><div class="sentence-body">It’s freezing in here. Why is the <button type="button" class="blank-slot is-empty" aria-label="Sentence 1 empty blank. Click to fill.">____________</button> set so high?</div></li><li class="sentence-item"><span class="sentence-num">2.</span><div class="sentence-body">Half of the average family’s energy <button type="button" class="blank-slot is-empty" aria-label="Sentence 2 empty blank. Click to fill.">____________</button> is used for heating and cooling their home.</div></li><li class="sentence-item"><span class="sentence-num">3.</span><div class="sentence-body">Farmers use <button type="button" class="blank-slot is-empty" aria-label="Sentence 3 empty blank. Click to fill.">____________</button> to stop bugs and weeds from killing their crops.</div></li><li class="sentence-item"><span class="sentence-num">4.</span><div class="sentence-body"><button type="button" class="blank-slot is-empty" aria-label="Sentence 4 empty blank. Click to fill.">____________</button> food is produced entirely without chemicals.</div></li><li class="sentence-item"><span class="sentence-num">5.</span><div class="sentence-body">Pollution is the <button type="button" class="blank-slot is-empty" aria-label="Sentence 5 empty blank. Click to fill.">____________</button> of many environmental problems.</div></li><li class="sentence-item"><span class="sentence-num">6.</span><div class="sentence-body">When the cost of electricity increases, people are more likely to <button type="button" class="blank-slot is-empty" aria-label="Sentence 6 empty blank. Click to fill.">____________</button> energy.</div></li></ol>
+
+        <!-- Action Footer -->
+        <div class="exercise-footer">
+          <div class="action-group">
+            <button type="button" id="checkAnswersBtn" class="btn-primary">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Check Answers</span>
+            </button>
+            <button type="button" id="hintBtn" class="btn-hint">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <span>Hint</span>
+            </button>
+          </div>
+          <button type="button" id="resetExerciseBtn" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+
+        <!-- Score & Feedback Banner -->
+        <div class="feedback-banner" id="exerciseFeedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PANEL 3: MASTERY QUIZ MODE
+         ====================================================================== -->
+    <section id="panel-quiz" class="mode-panel" role="tabpanel">
+      <div class="card-surface" id="quizContainer">
+          <div class="quiz-header">
+            <span class="progress-pill">Question 1 of 6</span>
+            <span style="font-size:0.86rem; font-weight:700; color:var(--text-secondary);">Score: 0</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" style="width:16.666666666666664%"></div>
+          </div>
+          <div class="quiz-question-card">
+            <div class="quiz-prompt-label">Definition Match</div>
+            <div class="quiz-prompt-text">Which word means 'chemicals used by farmers to stop insects and weeds from harming crops'?</div>
+            <div class="quiz-options" id="quizOptionsList"><button type="button" class="quiz-option-btn">
+            <span class="quiz-option-letter">A</span>
+            <span>pesticides</span>
+          </button><button type="button" class="quiz-option-btn">
+            <span class="quiz-option-letter">B</span>
+            <span>consumption</span>
+          </button><button type="button" class="quiz-option-btn">
+            <span class="quiz-option-letter">C</span>
+            <span>organic</span>
+          </button><button type="button" class="quiz-option-btn">
+            <span class="quiz-option-letter">D</span>
+            <span>source</span>
+          </button></div>
+            <div class="quiz-explanation" id="quizExplanation"></div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" id="quizNextBtn" class="btn-primary" style="display:none;">
+                Next Question
+              </button>
+            </div>
+          </div>
+        </div>
+    </section>
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast show" role="status" aria-live="polite">Flashcards shuffled!</div>
+
+  <!-- ========================================================================
+       JAVASCRIPT LOGIC (SELF-CONTAINED)
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. VOCABULARY DATASET & TEXTBOOK EXERCISE CONTENT
+         ---------------------------------------------------------------------- */
+      const VOCAB_DATA = [
+        {
+          id: "conserve",
+          word: "conserve",
+          pos: "verb",
+          phonetic: "/kənˈsɜːrv/",
+          definition: "To protect or save something (such as energy, water, or nature) so it is not wasted or used up.",
+          example: "When the cost of electricity increases, people are more likely to conserve energy.",
+          tip: "Noun form: conservation. Remember: 'con-SERVE' means to save and preserve resources."
+        },
+        {
+          id: "organic",
+          word: "organic",
+          pos: "adjective",
+          phonetic: "/ɔːrˈɡænɪk/",
+          definition: "Produced or grown naturally without using artificial chemicals, synthetic fertilizers, or pesticides.",
+          example: "Organic food is produced entirely without chemicals.",
+          tip: "Often used before nouns like food, farming, vegetables, and cotton."
+        },
+        {
+          id: "source",
+          word: "source",
+          pos: "noun",
+          phonetic: "/sɔːrs/",
+          definition: "The place, person, or thing where something begins or comes from.",
+          example: "Pollution is the source of many environmental problems.",
+          tip: "Common collocations: renewable energy source, reliable source, primary source."
+        },
+        {
+          id: "consumption",
+          word: "consumption",
+          pos: "noun",
+          phonetic: "/kənˈsʌmpʃn/",
+          definition: "The act of using energy, food, fuel, or resources, or the amount that is used.",
+          example: "Half of the average family’s energy consumption is used for heating and cooling their home.",
+          tip: "Verb form: consume. Someone who buys and uses goods is a consumer."
+        },
+        {
+          id: "pesticides",
+          word: "pesticides",
+          pos: "noun (plural)",
+          phonetic: "/ˈpestɪsaɪdz/",
+          definition: "Chemical substances used by farmers and gardeners to kill insects, weeds, or other pests that harm crops.",
+          example: "Farmers use pesticides to stop bugs and weeds from killing their crops.",
+          tip: "Word parts: pest (harmful insect/animal) + -cide (killer)."
+        },
+        {
+          id: "air conditioner",
+          word: "air conditioner",
+          pos: "noun",
+          phonetic: "/ˈer kəndɪʃənər/",
+          definition: "A machine or system that cools and dries the air inside a room, building, or vehicle.",
+          example: "It’s freezing in here. Why is the air conditioner set so high?",
+          tip: "Often abbreviated as 'AC' or 'A/C' in everyday conversation."
+        }
+      ];
+
+      // Exact order shown in the textbook word box
+      const WORD_BANK_ORDER = [
+        "conserve",
+        "organic",
+        "source",
+        "consumption",
+        "pesticides",
+        "air conditioner"
+      ];
+
+      // Exact 6 sentences from the textbook exercise
+      const SENTENCES = [
+        {
+          num: 1,
+          before: "It’s freezing in here. Why is the ",
+          after: " set so high?",
+          answer: "air conditioner",
+          capitalize: false,
+          hint: "Think of a household machine that cools down the temperature in a room."
+        },
+        {
+          num: 2,
+          before: "Half of the average family’s energy ",
+          after: " is used for heating and cooling their home.",
+          answer: "consumption",
+          capitalize: false,
+          hint: "We need a noun meaning 'the amount of energy used' by a family."
+        },
+        {
+          num: 3,
+          before: "Farmers use ",
+          after: " to stop bugs and weeds from killing their crops.",
+          answer: "pesticides",
+          capitalize: false,
+          hint: "Look for a plural noun describing chemicals that kill pests and insects."
+        },
+        {
+          num: 4,
+          before: "",
+          after: " food is produced entirely without chemicals.",
+          answer: "organic",
+          capitalize: true,
+          hint: "This adjective describes natural food grown without artificial chemicals."
+        },
+        {
+          num: 5,
+          before: "Pollution is the ",
+          after: " of many environmental problems.",
+          answer: "source",
+          capitalize: false,
+          hint: "We need a noun meaning the 'origin' or 'root cause' of problems."
+        },
+        {
+          num: 6,
+          before: "When the cost of electricity increases, people are more likely to ",
+          after: " energy.",
+          answer: "conserve",
+          capitalize: false,
+          hint: "After 'to', we need a verb meaning 'to save or avoid wasting'."
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. UTILITY FUNCTIONS
+         ---------------------------------------------------------------------- */
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2600);
+      }
+
+      function formatWordForSlot(word, capitalize) {
+        if (!word) return "";
+        if (capitalize) {
+          return word.charAt(0).toUpperCase() + word.slice(1);
+        }
+        return word;
+      }
+
+      function speakWord(text) {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "en-US";
+          utterance.rate = 0.92;
+          window.speechSynthesis.speak(utterance);
+        } else {
+          showToast("Speech audio is not supported in this browser.");
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         3. TAB NAVIGATION
+         ---------------------------------------------------------------------- */
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const modePanels = document.querySelectorAll(".mode-panel");
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetMode = btn.getAttribute("data-mode");
+          tabButtons.forEach((b) => {
+            const isSelected = b === btn;
+            b.classList.toggle("active", isSelected);
+            b.setAttribute("aria-selected", isSelected ? "true" : "false");
+          });
+          modePanels.forEach((panel) => {
+            panel.classList.toggle("active", panel.id === `panel-${targetMode}`);
+          });
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         4. MODE 1: FLASHCARDS LOGIC
+         ---------------------------------------------------------------------- */
+      let deck = [...VOCAB_DATA];
+      let fcIndex = 0;
+      let isFlipped = false;
+
+      const flashcardEl = document.getElementById("flashcardElement");
+      const fcPosFront = document.getElementById("fcPosFront");
+      const fcWordFront = document.getElementById("fcWordFront");
+      const fcPhonetic = document.getElementById("fcPhonetic");
+      const fcPosBack = document.getElementById("fcPosBack");
+      const fcWordBack = document.getElementById("fcWordBack");
+      const fcDefinition = document.getElementById("fcDefinition");
+      const fcExample = document.getElementById("fcExample");
+      const fcTip = document.getElementById("fcTip");
+      const fcProgressLabel = document.getElementById("fcProgressLabel");
+      const fcProgressBar = document.getElementById("fcProgressBar");
+      const fcDots = document.getElementById("fcDots");
+
+      function renderFlashcard() {
+        const item = deck[fcIndex];
+        isFlipped = false;
+        flashcardEl.classList.remove("is-flipped");
+
+        fcPosFront.textContent = item.pos;
+        fcWordFront.textContent = item.word;
+        fcPhonetic.textContent = item.phonetic;
+
+        fcPosBack.textContent = item.pos;
+        fcWordBack.textContent = item.word;
+        fcDefinition.textContent = item.definition;
+        fcExample.textContent = `"${item.example}"`;
+        fcTip.textContent = item.tip;
+
+        fcProgressLabel.textContent = `Card ${fcIndex + 1} of ${deck.length}`;
+        fcProgressBar.style.width = `${((fcIndex + 1) / deck.length) * 100}%`;
+
+        fcDots.innerHTML = "";
+        deck.forEach((_, idx) => {
+          const dot = document.createElement("span");
+          dot.className = "dot" + (idx === fcIndex ? " active" : "");
+          fcDots.appendChild(dot);
+        });
+      }
+
+      function toggleFlip() {
+        isFlipped = !isFlipped;
+        flashcardEl.classList.toggle("is-flipped", isFlipped);
+      }
+
+      flashcardEl.addEventListener("click", (e) => {
+        if (e.target.closest("#fcSpeakBtn")) return;
+        toggleFlip();
+      });
+
+      flashcardEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleFlip();
+        }
+      });
+
+      document.getElementById("fcSpeakBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        speakWord(deck[fcIndex].word);
+      });
+
+      document.getElementById("fcFlipBtn").addEventListener("click", toggleFlip);
+
+      document.getElementById("fcPrevBtn").addEventListener("click", () => {
+        fcIndex = (fcIndex - 1 + deck.length) % deck.length;
+        renderFlashcard();
+      });
+
+      document.getElementById("fcNextBtn").addEventListener("click", () => {
+        fcIndex = (fcIndex + 1) % deck.length;
+        renderFlashcard();
+      });
+
+      document.getElementById("fcShuffleBtn").addEventListener("click", () => {
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        fcIndex = 0;
+        renderFlashcard();
+        showToast("Flashcards shuffled!");
+      });
+
+      renderFlashcard();
+
+      /* ----------------------------------------------------------------------
+         5. MODE 2: TEXTBOOK FILL-IN-THE-BLANK LOGIC
+         ---------------------------------------------------------------------- */
+      let userAnswers = Array(SENTENCES.length).fill(null);
+      let selectedBankWord = null;
+      let isChecked = false;
+      let draggedWord = null;
+
+      const wordBankGrid = document.getElementById("wordBankGrid");
+      const sentenceList = document.getElementById("sentenceList");
+      const exerciseFeedback = document.getElementById("exerciseFeedback");
+      const bankInstruction = document.getElementById("bankInstruction");
+
+      function renderWordBank() {
+        wordBankGrid.innerHTML = "";
+        WORD_BANK_ORDER.forEach((word) => {
+          const isUsed = userAnswers.includes(word);
+          const isSelected = selectedBankWord === word;
+
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "word-chip";
+          if (isUsed) chip.classList.add("used");
+          if (isSelected) chip.classList.add("selected");
+          chip.textContent = word;
+          chip.setAttribute("draggable", "true");
+          chip.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+          chip.addEventListener("click", () => {
+            // If already used in a sentence, clicking it frees it and selects it
+            const existingIdx = userAnswers.indexOf(word);
+            if (existingIdx !== -1) {
+              userAnswers[existingIdx] = null;
+              isChecked = false;
+              hideFeedback();
+            }
+
+            if (selectedBankWord === word) {
+              selectedBankWord = null;
+              bankInstruction.textContent = "Select a word below, then click a blank";
+            } else {
+              selectedBankWord = word;
+              bankInstruction.textContent = `Selected "${word}" — now click any blank below`;
+            }
+            renderExercise();
+          });
+
+          chip.addEventListener("dragstart", (e) => {
+            draggedWord = word;
+            e.dataTransfer.setData("text/plain", word);
+          });
+
+          chip.addEventListener("dragend", () => {
+            draggedWord = null;
+          });
+
+          wordBankGrid.appendChild(chip);
+        });
+      }
+
+      function placeWordInSlot(slotIndex, word) {
+        // Remove word if it was placed in another slot
+        const prevSlot = userAnswers.indexOf(word);
+        if (prevSlot !== -1) {
+          userAnswers[prevSlot] = null;
+        }
+        userAnswers[slotIndex] = word;
+        selectedBankWord = null;
+        isChecked = false;
+        bankInstruction.textContent = "Select a word below, then click a blank";
+        hideFeedback();
+        renderExercise();
+      }
+
+      function renderSentences() {
+        sentenceList.innerHTML = "";
+        SENTENCES.forEach((item, idx) => {
+          const li = document.createElement("li");
+          li.className = "sentence-item";
+
+          const currentVal = userAnswers[idx];
+          const isCorrect = isChecked && currentVal === item.answer;
+          const isIncorrect = isChecked && currentVal !== item.answer;
+
+          if (isCorrect) li.classList.add("status-correct");
+          if (isIncorrect) li.classList.add("status-incorrect");
+
+          const numSpan = document.createElement("span");
+          numSpan.className = "sentence-num";
+          numSpan.textContent = `${item.num}.`;
+
+          const bodyDiv = document.createElement("div");
+          bodyDiv.className = "sentence-body";
+
+          if (item.before) {
+            bodyDiv.appendChild(document.createTextNode(item.before));
+          }
+
+          const slotBtn = document.createElement("button");
+          slotBtn.type = "button";
+          slotBtn.className = "blank-slot";
+          if (!currentVal) slotBtn.classList.add("is-empty");
+          if (selectedBankWord) slotBtn.classList.add("active-target");
+          if (isCorrect) slotBtn.classList.add("correct");
+          if (isIncorrect) slotBtn.classList.add("incorrect");
+
+          slotBtn.textContent = currentVal
+            ? formatWordForSlot(currentVal, item.capitalize)
+            : "____________";
+
+          slotBtn.setAttribute(
+            "aria-label",
+            currentVal
+              ? `Sentence ${item.num} blank filled with ${currentVal}. Click to clear or replace.`
+              : `Sentence ${item.num} empty blank. Click to fill.`
+          );
+
+          slotBtn.addEventListener("click", () => {
+            if (selectedBankWord) {
+              placeWordInSlot(idx, selectedBankWord);
+            } else if (currentVal) {
+              // Clicking a filled blank returns the word to the bank
+              userAnswers[idx] = null;
+              isChecked = false;
+              hideFeedback();
+              renderExercise();
+            } else {
+              // Cycle through unused words if user clicks an empty blank directly
+              const unused = WORD_BANK_ORDER.filter((w) => !userAnswers.includes(w));
+              if (unused.length > 0) {
+                placeWordInSlot(idx, unused[0]);
+              }
+            }
+          });
+
+          // Drag-and-drop target handlers
+          slotBtn.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            slotBtn.classList.add("active-target");
+          });
+
+          slotBtn.addEventListener("dragleave", () => {
+            if (!selectedBankWord) slotBtn.classList.remove("active-target");
+          });
+
+          slotBtn.addEventListener("drop", (e) => {
+            e.preventDefault();
+            const word = e.dataTransfer.getData("text/plain") || draggedWord;
+            if (word && WORD_BANK_ORDER.includes(word)) {
+              placeWordInSlot(idx, word);
+            }
+          });
+
+          bodyDiv.appendChild(slotBtn);
+
+          // Show correct answer badge if checked and wrong
+          if (isIncorrect) {
+            const badge = document.createElement("span");
+            badge.className = "correction-badge";
+            badge.textContent = `✓ ${formatWordForSlot(item.answer, item.capitalize)}`;
+            bodyDiv.appendChild(badge);
+          }
+
+          if (item.after) {
+            bodyDiv.appendChild(document.createTextNode(item.after));
+          }
+
+          li.appendChild(numSpan);
+          li.appendChild(bodyDiv);
+          sentenceList.appendChild(li);
+        });
+      }
+
+      function hideFeedback() {
+        exerciseFeedback.className = "feedback-banner";
+        exerciseFeedback.textContent = "";
+      }
+
+      function renderExercise() {
+        renderWordBank();
+        renderSentences();
+      }
+
+      document.getElementById("checkAnswersBtn").addEventListener("click", () => {
+        const filledCount = userAnswers.filter(Boolean).length;
+        if (filledCount === 0) {
+          showToast("Fill in at least one blank before checking your answers.");
+          return;
+        }
+
+        isChecked = true;
+        selectedBankWord = null;
+        renderExercise();
+
+        let score = 0;
+        SENTENCES.forEach((s, i) => {
+          if (userAnswers[i] === s.answer) score++;
+        });
+
+        exerciseFeedback.classList.add("visible");
+        if (score === SENTENCES.length) {
+          exerciseFeedback.classList.remove("banner-partial");
+          exerciseFeedback.classList.add("banner-success");
+          exerciseFeedback.innerHTML = `<span>🎉 Excellent work! You scored <strong>${score} / ${SENTENCES.length}</strong> — all sentences are complete and accurate!</span>`;
+        } else {
+          exerciseFeedback.classList.remove("banner-success");
+          exerciseFeedback.classList.add("banner-partial");
+          exerciseFeedback.innerHTML = `<span>You scored <strong>${score} / ${SENTENCES.length}</strong>. Click any red word to return it to the word bank and try again!</span>`;
+        }
+      });
+
+      document.getElementById("hintBtn").addEventListener("click", () => {
+        // Find first empty or incorrect sentence
+        const targetIdx = SENTENCES.findIndex((s, i) => userAnswers[i] !== s.answer);
+        if (targetIdx === -1) {
+          showToast("All 6 sentences are already correct!");
+          return;
+        }
+        const target = SENTENCES[targetIdx];
+        exerciseFeedback.className = "feedback-banner visible banner-partial";
+        exerciseFeedback.innerHTML = `<span>💡 <strong>Hint for #${target.num}:</strong> ${target.hint}</span>`;
+      });
+
+      document.getElementById("resetExerciseBtn").addEventListener("click", () => {
+        userAnswers = Array(SENTENCES.length).fill(null);
+        selectedBankWord = null;
+        isChecked = false;
+        bankInstruction.textContent = "Select a word below, then click a blank";
+        hideFeedback();
+        renderExercise();
+        showToast("Exercise reset.");
+      });
+
+      renderExercise();
+
+      /* ----------------------------------------------------------------------
+         6. MODE 3: MASTERY QUIZ LOGIC
+         ---------------------------------------------------------------------- */
+      const QUIZ_QUESTIONS = [
+        {
+          label: "Definition Match",
+          prompt: "Which word means 'chemicals used by farmers to stop insects and weeds from harming crops'?",
+          options: ["pesticides", "consumption", "organic", "source"],
+          answer: "pesticides",
+          explanation: "Pesticides are substances used to eliminate bugs, weeds, and crop-damaging pests."
+        },
+        {
+          label: "Context Clue",
+          prompt: "Food that is grown naturally without any artificial fertilizers or synthetic chemicals is called _____ food.",
+          options: ["conserve", "organic", "air conditioner", "source"],
+          answer: "organic",
+          explanation: "Organic food is produced naturally without artificial chemicals."
+        },
+        {
+          label: "Vocabulary Meaning",
+          prompt: "What does it mean to 'conserve' energy?",
+          options: [
+            "To measure how much electricity a building produces",
+            "To protect and save energy so it is not wasted",
+            "To cool down a room using a machine",
+            "To create pollution from fossil fuels"
+          ],
+          answer: "To protect and save energy so it is not wasted",
+          explanation: "Conserve means to use resources carefully so they are saved rather than wasted."
+        },
+        {
+          label: "Word Usage",
+          prompt: "Solar panels and wind turbines are clean _____ of renewable electricity.",
+          options: ["pesticides", "air conditioners", "sources", "consumptions"],
+          answer: "sources",
+          explanation: "A 'source' is the origin or place where something (such as electricity) comes from."
+        },
+        {
+          label: "Collocation Check",
+          prompt: "Turning off the _____ when you leave the house helps lower your summer electricity bill.",
+          options: ["air conditioner", "pesticides", "organic", "conserve"],
+          answer: "air conditioner",
+          explanation: "An air conditioner cools indoor air and uses significant electricity."
+        },
+        {
+          label: "Academic Vocabulary",
+          prompt: "Which word refers to 'the amount of energy, fuel, or resources used by people or households'?",
+          options: ["source", "organic", "consumption", "conserve"],
+          answer: "consumption",
+          explanation: "Consumption is the noun describing the using up of energy or goods."
+        }
+      ];
+
+      let quizIdx = 0;
+      let quizScore = 0;
+      let quizAnswered = false;
+      const quizContainer = document.getElementById("quizContainer");
+
+      function renderQuiz() {
+        if (quizIdx >= QUIZ_QUESTIONS.length) {
+          const pct = Math.round((quizScore / QUIZ_QUESTIONS.length) * 100);
+          quizContainer.innerHTML = `
+            <div class="quiz-summary">
+              <div class="score-circle">
+                <span class="big-num">${quizScore}/${QUIZ_QUESTIONS.length}</span>
+                <span class="small-label">${pct}% Score</span>
+              </div>
+              <h2 style="font-size:1.4rem; margin-bottom:0.4rem;">Quiz Complete!</h2>
+              <p style="color:var(--text-secondary); max-width:460px; margin:0 auto 1.4rem;">
+                ${
+                  quizScore === QUIZ_QUESTIONS.length
+                    ? "Outstanding mastery! You know every vocabulary word, definition, and context."
+                    : "Great practice! Review the flashcards or retake the quiz to aim for 100%."
+                }
+              </p>
+              <button type="button" id="retakeQuizBtn" class="btn-primary">Retake Mastery Quiz</button>
+            </div>
+          `;
+          document.getElementById("retakeQuizBtn").addEventListener("click", () => {
+            quizIdx = 0;
+            quizScore = 0;
+            quizAnswered = false;
+            renderQuiz();
+          });
+          return;
+        }
+
+        const q = QUIZ_QUESTIONS[quizIdx];
+        const letters = ["A", "B", "C", "D"];
+
+        quizContainer.innerHTML = `
+          <div class="quiz-header">
+            <span class="progress-pill">Question ${quizIdx + 1} of ${QUIZ_QUESTIONS.length}</span>
+            <span style="font-size:0.86rem; font-weight:700; color:var(--text-secondary);">Score: ${quizScore}</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" style="width:${((quizIdx + 1) / QUIZ_QUESTIONS.length) * 100}%"></div>
+          </div>
+          <div class="quiz-question-card">
+            <div class="quiz-prompt-label">${q.label}</div>
+            <div class="quiz-prompt-text">${q.prompt}</div>
+            <div class="quiz-options" id="quizOptionsList"></div>
+            <div class="quiz-explanation" id="quizExplanation"></div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" id="quizNextBtn" class="btn-primary" style="display:none;">
+                ${quizIdx === QUIZ_QUESTIONS.length - 1 ? "See Final Score" : "Next Question"}
+              </button>
+            </div>
+          </div>
+        `;
+
+        const optionsList = document.getElementById("quizOptionsList");
+        const explanationBox = document.getElementById("quizExplanation");
+        const nextBtn = document.getElementById("quizNextBtn");
+
+        q.options.forEach((optText, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-option-btn";
+          btn.innerHTML = `
+            <span class="quiz-option-letter">${letters[i]}</span>
+            <span>${optText}</span>
+          `;
+
+          btn.addEventListener("click", () => {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const allBtns = optionsList.querySelectorAll(".quiz-option-btn");
+            allBtns.forEach((b) => (b.disabled = true));
+
+            if (optText === q.answer) {
+              quizScore++;
+              btn.classList.add("opt-correct");
+              explanationBox.innerHTML = `<strong>✓ Correct!</strong> ${q.explanation}`;
+            } else {
+              btn.classList.add("opt-wrong");
+              allBtns.forEach((b, idx2) => {
+                if (q.options[idx2] === q.answer) {
+                  b.classList.add("opt-correct");
+                }
+              });
+              explanationBox.innerHTML = `<strong>✗ Not quite.</strong> ${q.explanation}`;
+            }
+
+            explanationBox.classList.add("visible");
+            nextBtn.style.display = "inline-flex";
+          });
+
+          optionsList.appendChild(btn);
+        });
+
+        nextBtn.addEventListener("click", () => {
+          quizIdx++;
+          quizAnswered = false;
+          renderQuiz();
+        });
+      }
+
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. DOWNLOAD OFFLINE SELF-CONTAINED HTML BUTTON
+         ---------------------------------------------------------------------- */
+      document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+        try {
+          const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+          const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "vocabulary-practice-offline.html";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Downloading offline HTML file...");
+        } catch (err) {
+          showToast("Unable to trigger automatic download in this preview.");
+        }
+      });
+    })();
+  </script>
+
+</body></html>
